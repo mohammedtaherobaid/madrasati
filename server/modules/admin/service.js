@@ -30,6 +30,15 @@ async function listAuditLogs(filters) { return (await repo.listAuditLogs(filters
 async function listSettings() { return (await repo.listSettings()).map(mapSetting); }
 async function getSetting(key) { return mapSetting(await repo.getSetting(key)); }
 
+function mapPendingRegistration(row) {
+  if (!row) return null;
+  return { id: row.id, name: row.name, email: row.email, role: row.role, status: row.status, createdAt: row.created_at };
+}
+
+async function listPendingRegistrations(filters) {
+  return (await repo.listPendingRegistrations(filters)).map(mapPendingRegistration);
+}
+
 async function updateSetting({ key, value, description, updatedBy }) {
   const existing = await repo.getSetting(key);
   const setting = await repo.upsertSetting(key, value, { description, updatedBy });
@@ -119,4 +128,4 @@ async function uploadImage({ actorUserId, originalName, scope }, fileBuffer) {
   return { path: rel, mime: type.mime, size: fileBuffer.length };
 }
 
-module.exports = { listAuditLogs, listSettings, getSetting, updateSetting, dashboardCounts, uploadImage, IMAGE_ROOT };
+module.exports = { listAuditLogs, listSettings, getSetting, updateSetting, dashboardCounts, listPendingRegistrations, uploadImage, IMAGE_ROOT };

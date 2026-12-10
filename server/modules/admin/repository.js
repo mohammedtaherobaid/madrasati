@@ -52,7 +52,12 @@ async function countPendingRegistrations() {
 
 async function listPendingRegistrations({ offset = 0, limit = 20 } = {}) {
   const { rows } = await query(
-    `SELECT id, name, email, role, status, created_at FROM users WHERE status = 'pending' ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+    `SELECT u.id, u.name, u.email, r.name AS role, u.status, u.created_at
+       FROM users u
+       LEFT JOIN roles r ON r.id = u.role_id
+      WHERE u.status = 'pending'
+      ORDER BY u.created_at DESC
+      LIMIT $1 OFFSET $2`,
     [limit, offset]
   );
   return rows;
